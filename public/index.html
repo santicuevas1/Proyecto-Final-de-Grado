@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Lumo - Chat</title>
+  <script>
+    // Aplica el tema antes de pintar para evitar parpadeos: el elegido, o el del sistema.
+    (function () {
+      var t = localStorage.getItem('lumo_theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="auth" class="auth hidden">
+    <button class="icon-btn theme-btn auth-theme" data-theme-toggle type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema"></button>
+    <form id="auth-form" class="card" autocomplete="on">
+      <div class="logo big"><img src="logo.svg" alt="" width="32" height="32"><span>Lumo</span></div>
+      <p id="auth-sub" class="muted">Inicia sesión para entrar al chat</p>
+      <label>Usuario <input id="username" name="username" autocomplete="username" required></label>
+      <label>Contraseña <input id="password" name="password" type="password" autocomplete="current-password" required></label>
+      <p id="auth-error" class="error" role="alert"></p>
+      <button id="auth-submit" class="btn" type="submit">Entrar</button>
+      <p class="muted small"><span id="auth-toggle-text">¿No tienes cuenta?</span> <a href="#" id="auth-toggle">Regístrate</a></p>
+    </form>
+  </section>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="logo"><img src="logo.svg" alt="" width="32" height="32"><span>Lumo</span></div>
+      <nav class="tabs" aria-label="Canales">
+        <ul id="channels" class="channels"></ul>
+        <button id="add-channel" class="icon-btn add" title="Crear canal" aria-label="Crear canal">＋</button>
+      </nav>
+      <div class="actions">
+        <div class="online-wrap">
+          <button id="online-btn" class="chip" aria-expanded="false" aria-controls="online-panel"><span class="dot"></span><span id="online-title">0 en línea</span></button>
+          <div id="online-panel" class="online-panel hidden"><ul id="online" class="online"></ul></div>
+        </div>
+        <button class="icon-btn theme-btn" data-theme-toggle type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema"></button>
+        <span id="me-avatar" class="avatar"></span>
+        <span id="me-name" class="me-name"></span>
+        <button id="logout" class="chip" title="Cerrar sesión">Salir</button>
+      </div>
+    </header>
+
+    <main class="chat">
+      <div class="chat-head"><span class="hash">#</span><h2 id="channel-title">general</h2></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="typing" class="typing"></div>
+      <form id="composer" class="composer">
+        <input id="input" placeholder="Escribe un mensaje" maxlength="2000" autocomplete="off">
+        <button class="btn" type="submit">Enviar</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
