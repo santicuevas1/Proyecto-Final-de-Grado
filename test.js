@@ -44,6 +44,44 @@ async function main() {
   assert.equal(hist.length, 1);
   // Mensaje vacío rechazado
   await new Promise((r) => sa.emit('message:send', { channelId: chans[0].id, content: '   ' }, (ack) => { assert.ok(ack.error); r(); }));
+  // Contactos
+  const ta = a.body.token, tb = b.body.token, idA = a.body.user.id, idB = b.body.user.id;
+  const del = async (p, t) => { const r = await fetch(base + p, { method: 'DELETE', headers: { Authorization: 'Bearer ' + t } }); return { status: r.status, body: await r.json() }; };
+  assert.deepEqual((await get('/api/contacts', ta)).body, []);
+  const found = (await get('/api/users?q=lu', ta)).body;
+  assert.equal(found.length, 1); assert.equal(found[0].username, 'luis'); assert.equal(found[0].isContact, false);
+  assert.equal((await get('/api/users?q=an', ta)).body.length, 0); // no se encuentra a sí mismo
+  assert.equal((await get('/api/users?q=%25', ta)).body.length, 0); // el comodín % se escapa
+  // Escribir a quien no es contacto está prohibido
+  await new Promise((r) => sa.emit('dm:send', { toId: idB, content: 'hola' }, (ack) => { assert.ok(ack.error); r(); }));
+  assert.equal((await get(`/api/dm/${idB}/messages`, ta)).status, 403);
+  assert.equal((await post('/api/contacts', { username: 'nadie' }, ta)).status, 404);
+  assert.equal((await post('/api/contacts', { username: 'ana' }, ta)).status, 400);
+  const newContact = new Promise((r) => sb.on('contact:new', r));
+  const added = await post('/api/contacts', { username: 'LUIS' }, ta);
+  assert.equal(added.status, 201); assert.equal(added.body.username, 'luis'); assert.equal(added.body.online, true);
+  assert.equal((await newContact).username, 'ana'); // luis recibe el aviso en tiempo real
+  assert.equal((await post('/api/contacts', { username: 'luis' }, ta)).status, 409);
+  assert.equal((await get('/api/contacts', tb)).body[0].username, 'ana'); // relación mutua
+
+  // Mensajes privados en tiempo real
+  const gotA = new Promise((r) => sa.on('dm:new', r)), gotB = new Promise((r) => sb.on('dm:new', r));
+  const typing = new Promise((r) => sb.on('dm:typing', r));
+  sa.emit('dm:typing', idB);
+  assert.equal((await typing).username, 'ana');
+  sa.emit('dm:send', { toId: idB, content: ' secreto ' }, (ack) => assert.equal(ack.ok, true));
+  const [dA, dB] = await Promise.all([gotA, gotB]);
+  assert.equal(dB.content, 'secreto'); assert.equal(dB.fromId, idA); assert.equal(dB.toId, idB); assert.equal(dA.id, dB.id);
+  // El mensaje privado no llega a otros usuarios
+  const c = await post('/api/register', { username: 'carla', password: 'qwerty' });
+  assert.equal((await get(`/api/dm/${idA}/messages`, c.body.token)).status, 403);
+  const dmHist = (await get(`/api/dm/${idA}/messages`, tb)).body;
+  assert.equal(dmHist.length, 1); assert.equal(dmHist[0].user.username, 'ana');
+  // Eliminar contacto
+  assert.equal((await del(`/api/contacts/${idB}`, ta)).status, 200);
+  assert.equal((await del(`/api/contacts/${idB}`, ta)).status, 404);
+  assert.deepEqual((await get('/api/contacts', ta)).body, []);
+
   // Socket sin token rechazado
   const bad = connect(base, { auth: { token: 'nope' } });
   await new Promise((r) => bad.on('connect_error', r));
