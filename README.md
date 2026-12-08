@@ -4,6 +4,8 @@
 
 ## Funcionalidades (Incremento 1)
 - Registro e inicio de sesión (contraseñas con scrypt + sal, sesión por token).
+- Gestión de contactos: buscar usuarios, añadirlos por nombre (relación mutua) y eliminarlos.
+- Mensajes privados en tiempo real entre contactos, con historial, aviso de no leídos e indicador «está escribiendo…».
 - Canales de texto (3 por defecto) y creación de canales nuevos en tiempo real.
 - Mensajes en tiempo real (Socket.io) con historial persistente en SQLite.
 - Usuarios en línea, indicador «está escribiendo…», diseño adaptable a móvil y tema claro/oscuro a elección.

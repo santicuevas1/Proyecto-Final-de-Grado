@@ -32,6 +32,10 @@
 
   <div id="app" class="app hidden">
     <header class="topbar">
+      <button id="side-toggle" class="icon-btn side-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Mensajes directos" title="Mensajes directos">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 5v2h10V9H7z"/></svg>
+        <span id="unread-total" class="badge hidden"></span>
+      </button>
       <div class="logo"><img src="logo.svg" alt="" width="32" height="32"><span>Lumo</span></div>
       <nav class="tabs" aria-label="Canales">
         <ul id="channels" class="channels"></ul>
@@ -49,8 +53,23 @@
       </div>
     </header>
 
+    <div class="body">
+    <aside id="sidebar" class="sidebar" aria-label="Mensajes directos">
+      <div class="side-head">
+        <h3>Mensajes directos</h3>
+        <button id="add-contact" class="icon-btn add" title="Añadir contacto" aria-label="Añadir contacto">＋</button>
+      </div>
+      <ul id="contacts" class="contacts"></ul>
+      <p id="contacts-empty" class="muted small side-empty">Aún no tienes contactos. Pulsa ＋ para añadir a alguien por su nombre de usuario.</p>
+    </aside>
+    <div id="side-shade" class="side-shade"></div>
+
     <main class="chat">
-      <div class="chat-head"><span class="hash">#</span><h2 id="channel-title">general</h2></div>
+      <div class="chat-head">
+        <span id="chat-icon" class="hash">#</span><h2 id="channel-title">general</h2>
+        <span id="chat-status" class="chat-status"></span>
+        <button id="remove-contact" class="chip danger hidden" type="button">Eliminar contacto</button>
+      </div>
       <div id="messages" class="messages" aria-live="polite"></div>
       <div id="typing" class="typing"></div>
       <form id="composer" class="composer">
@@ -58,7 +77,22 @@
         <button class="btn" type="submit">Enviar</button>
       </form>
     </main>
+    </div>
   </div>
+
+  <div id="dialog" class="dialog-bg hidden">
+    <form id="dialog-form" class="card dialog" autocomplete="off">
+      <h3 id="dialog-title"></h3>
+      <label><span id="dialog-label"></span> <input id="dialog-input" required></label>
+      <ul id="dialog-list" class="suggest"></ul>
+      <p id="dialog-error" class="error" role="alert"></p>
+      <div class="dialog-row">
+        <button id="dialog-cancel" class="btn ghost" type="button">Cancelar</button>
+        <button id="dialog-ok" class="btn" type="submit"></button>
+      </div>
+    </form>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="app.js"></script>
